@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta http-equiv="content-type" content="text/html;charset=utf-8">
+    <meta name="viewport" content="width=device-width, user-scalable=no, viewport-fit=cover">
+    <meta name="description" content="睡前故事 3D 模型檢視器，支援旋轉、縮放與尺寸量測。">
+    <meta name="theme-color" content="#100d18">
+    <title>睡前故事</title>
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+    <link rel="stylesheet" type="text/css" href="o3dv/o3dv.website.min.css">
+    <link rel="prefetch" href="models/2/model.glb">
+
+    <link rel="stylesheet" type="text/css" href="assets/theme.css">
+</head>
+
+<body>
+    <input type="file" id="open_file" style="display:none;" multiple></input>
+
+    <div class="header" id="header">
+        <div class="title">
+            <div class="title_left">
+                <a class="brand" href="./">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20.6 13.1A8.6 8.6 0 0 1 10.9 3.4 8.6 8.6 0 1 0 20.6 13.1Z"
+                            fill="none" stroke="currentColor" stroke-width="1.6"
+                            stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                    <span>睡前故事</span>
+                </a>
+            </div>
+            <div class="title_right" id="header_buttons">
+                <label class="model-picker">
+                    <span>模型</span>
+                    <select id="model_select" aria-label="選擇模型">
+                        <option value="1">模型 1</option>
+                        <option value="2">模型 2</option>
+                    </select>
+                </label>
+            </div>
+            <div class="main_file_name only_full_width" id="main_file_name"></div>
+        </div>
+        <div class="toolbar" id="toolbar"></div>
+    </div>
+
+    <div class="story-bookmark">
+        <span class="bookmark-eyelet"></span>
+        <svg class="bookmark-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.6 13.1A8.6 8.6 0 0 1 10.9 3.4 8.6 8.6 0 1 0 20.6 13.1Z"
+                fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span class="bookmark-title">睡前故事</span>
+    </div>
+
+    <div class="main" id="main">
+        <div class="main_left_container only_full_width" id="main_left_container">
+            <div class="main_navigator ov_panel_set_container" id="main_navigator"></div>
+            <div class="main_splitter" id="main_navigator_splitter"></div>
+        </div>
+        <div class="main_viewer" id="main_viewer">
+            <div class="viewer-atmosphere" aria-hidden="true">
+                <div class="night-moon">
+                    <svg viewBox="0 0 120 120" role="presentation">
+                        <defs>
+                            <mask id="night-moon-mask">
+                                <rect width="120" height="120" fill="#ffffff"></rect>
+                                <circle cx="73" cy="47" r="34" fill="#000000"></circle>
+                            </mask>
+                        </defs>
+                        <circle cx="60" cy="60" r="42" fill="#f4eadb" mask="url(#night-moon-mask)"></circle>
+                        <circle cx="38" cy="48" r="2.5" fill="#e9dcc6" opacity="0.55"></circle>
+                        <circle cx="34" cy="70" r="1.8" fill="#e9dcc6" opacity="0.4"></circle>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        <div class="main_right_container only_full_width" id="main_right_container">
+            <div class="main_splitter" id="main_sidebar_splitter"></div>
+            <div class="main_sidebar ov_panel_set_right_container" id="main_sidebar"></div>
+        </div>
+    </div>
+
+    <div class="intro ov_thin_scrollbar" id="intro">
+        <div class="intro_content" id="intro_content">
+            <div class="intro_logo">
+                <svg class="intro_logo"><use href="assets/images/3dviewer_net_logo_text.svg#logo"></use></svg>
+                <div class="intro_dragdrop_text" id="intro_dragdrop_text"></div>
+            </div>
+            <div class="intro_formats">
+                <div class="intro_formats_title" id="intro_formats_title"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="viewer-hint" id="viewer_hint">單指旋轉，雙指縮放，點「測量」後再點兩個位置</div>
+    <div class="section-panel">
+        <button id="section_toggle" class="section-toggle" type="button">剖面：開</button>
+        <label class="section-mode">
+            <span>切除</span>
+            <select id="section_mode">
+                <option value="ceiling">天花板</option>
+                <option value="floor">地板</option>
+            </select>
+        </label>
+        <label class="section-depth">
+            <span>深度</span>
+            <input id="section_depth" type="range" min="0" max="50" step="1" value="10">
+            <span id="section_depth_value" class="section-depth-value">10%</span>
+        </label>
+    </div>
+
+    <div class="nightstand-shelf" aria-hidden="true"></div>
+    <div class="bedside-objects" aria-hidden="true">
+        <svg class="bedside-lamp" viewBox="0 0 100 130" fill="none">
+            <defs>
+                <radialGradient id="lamp-glow" cx="50%" cy="34%" r="62%">
+                    <stop offset="0" stop-color="#f6c482" stop-opacity="0.55"></stop>
+                    <stop offset="1" stop-color="#f6c482" stop-opacity="0"></stop>
+                </radialGradient>
+                <linearGradient id="lamp-shade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#f4eadb"></stop>
+                    <stop offset="1" stop-color="#d5b98e"></stop>
+                </linearGradient>
+            </defs>
+            <ellipse cx="50" cy="42" rx="38" ry="34" fill="url(#lamp-glow)"></ellipse>
+            <path d="M28 28h44l8 32H20l8-32Z" fill="url(#lamp-shade)" stroke="#b9844a"
+                stroke-width="1.4" stroke-linejoin="round"></path>
+            <path d="M20 60h60" stroke="#b9844a" stroke-width="1.4" stroke-linecap="round"></path>
+            <path d="M50 60v38" stroke="#b9844a" stroke-width="2" stroke-linecap="round"></path>
+            <path d="M34 111c0-7 7-12 16-12s16 5 16 12" stroke="#b9844a" stroke-width="2"
+                stroke-linecap="round"></path>
+            <path d="M34 111h32" stroke="#b9844a" stroke-width="2" stroke-linecap="round"></path>
+            <path d="M62 63v14" stroke="#b9844a" stroke-width="1.2" stroke-linecap="round"></path>
+            <circle cx="62" cy="79" r="2" fill="#e8a45e"></circle>
+        </svg>
+        <svg class="bedside-books" viewBox="0 0 100 70" fill="none">
+            <rect x="8" y="42" width="76" height="14" rx="3" fill="#2f211a"
+                stroke="#b9844a" stroke-width="1.2"></rect>
+            <rect x="14" y="28" width="66" height="14" rx="3" fill="#4a3326"
+                stroke="#b9844a" stroke-width="1.2"></rect>
+            <rect x="20" y="14" width="52" height="14" rx="3" fill="#6b4a32"
+                stroke="#b9844a" stroke-width="1.2"></rect>
+            <path d="M46 14V4l-4 4-4-4v10" fill="#e8a45e" opacity="0.9"></path>
+            <path d="M8 56h76" stroke="#b9844a" stroke-width="1.2" stroke-linecap="round"></path>
+        </svg>
+    </div>
+
+    <div class="viewer-footer">
+        <span>3D 引擎：<a href="https://github.com/kovacsv/Online3DViewer" target="_blank" rel="noopener noreferrer">Online 3D Viewer</a> (MIT)</span>
+        <span class="footer_sep" id="quality_sep">·</span>
+        <a id="quality_toggle" href="?hd=1">高畫質</a>
+    </div>
+
+    <script type="text/javascript" src="o3dv/o3dv.website.min.js"></script>
+    <script type="text/javascript" src="i18n/zh.js"></script>
+    <script type="text/javascript">
+        window.VIEWER_CONFIG = {
+            unit : 'm',
+            upAxis : 'Y',
+            shading : 'physical',
+            fitScale : 0.9,
+            initialView : {
+                elevation : 55,
+                azimuth : 45
+            },
+            sectionEnabled : true,
+            sectionMode : 'ceiling',
+            sectionDepth : 0.1
+        };
+
+        const MODELS = {
+            '1' : { name : '模型 1', sd : 'models/1/model-1024.glb', hd : 'models/1/model-2048.glb', section : true },
+            '2' : { name : '模型 2', sd : 'models/2/model.glb', hd : 'models/2/model.glb', section : false, sameQuality : true }
+        };
+
+        (function () {
+            const params = new URLSearchParams (window.location.search);
+            const modelSelect = document.getElementById ('model_select');
+            const qualityToggle = document.getElementById ('quality_toggle');
+
+            function GetModelIdFromHash () {
+                const match = window.location.hash.match (/models\/(\d+)\//);
+                return (match && MODELS[match[1]]) ? match[1] : null;
+            }
+
+            let modelId = params.get ('m');
+            if (!MODELS[modelId]) {
+                modelId = GetModelIdFromHash () || '1';
+            }
+            window.VIEWER_CONFIG.sectionEnabled = MODELS[modelId].section;
+            window.VIEWER_CONFIG.fitScale = window.innerWidth < 800 ? 1.0 : 0.9;
+            try {
+                const storedMode = window.localStorage.getItem ('o3dv_section_mode');
+                if (storedMode === 'ceiling' || storedMode === 'floor') {
+                    window.VIEWER_CONFIG.sectionMode = storedMode;
+                }
+                const storedDepthText = window.localStorage.getItem ('o3dv_section_depth_v2');
+                if (storedDepthText !== null) {
+                    const storedDepth = Number (storedDepthText);
+                    if (Number.isFinite (storedDepth) && storedDepth >= 0 && storedDepth <= 50) {
+                        window.VIEWER_CONFIG.sectionDepth = storedDepth / 100;
+                    }
+                }
+            } catch (error) {
+            }
+
+            const touchDevice = window.matchMedia ('(pointer: coarse)').matches;
+            const autoHd = !touchDevice && window.innerWidth >= 1024;
+            let useHd = params.has ('hd') ? params.get ('hd') === '1' : autoHd;
+
+            function GetModelPath (id, hd) {
+                const model = MODELS[id];
+                if (!model) {
+                    return null;
+                }
+                return hd ? model.hd : model.sd;
+            }
+
+            function UpdateQualityLink () {
+                if (!qualityToggle) {
+                    return;
+                }
+                const model = MODELS[modelId];
+                const fixedQuality = !!(model && model.sameQuality);
+                const separator = document.getElementById ('quality_sep');
+                qualityToggle.style.display = fixedQuality ? 'none' : '';
+                if (separator) {
+                    separator.style.display = fixedQuality ? 'none' : '';
+                }
+                if (fixedQuality) {
+                    return;
+                }
+                qualityToggle.textContent = useHd ? '標準畫質' : '高畫質';
+                qualityToggle.href = '?m=' + modelId + '&hd=' + (useHd ? '0' : '1');
+            }
+
+            function SetModelHash (id) {
+                const path = GetModelPath (id, useHd);
+                if (!path || window.location.hash === '#model=' + path) {
+                    return;
+                }
+                window.location.hash = 'model=' + path;
+            }
+
+            modelSelect.value = modelId;
+            UpdateQualityLink ();
+
+            modelSelect.addEventListener ('change', () => {
+                const nextId = modelSelect.value;
+                if (!MODELS[nextId]) {
+                    return;
+                }
+                modelId = nextId;
+                window.VIEWER_CONFIG.sectionEnabled = MODELS[nextId].section;
+                UpdateQualityLink ();
+                SetModelHash (nextId);
+            });
+
+            window.addEventListener ('hashchange', () => {
+                const hashModelId = GetModelIdFromHash ();
+                if (hashModelId && hashModelId !== modelId) {
+                    modelId = hashModelId;
+                    window.VIEWER_CONFIG.sectionEnabled = MODELS[hashModelId].section;
+                    modelSelect.value = modelId;
+                    UpdateQualityLink ();
+                }
+            });
+
+            const sectionToggle = document.getElementById ('section_toggle');
+            const sectionModeSelect = document.getElementById ('section_mode');
+            const sectionDepthInput = document.getElementById ('section_depth');
+            const sectionDepthValue = document.getElementById ('section_depth_value');
+
+            function UpdateSectionButton (state) {
+                const current = state || ((window.O3DV_WEBSITE && window.O3DV_WEBSITE.GetSectionState) ? window.O3DV_WEBSITE.GetSectionState () : null);
+                let enabled = false;
+                let text = '剖面：關';
+                if (current) {
+                    enabled = current.userEnabled;
+                    if (enabled) {
+                        text = current.inside ? '剖面：室內暫停' : '剖面：開';
+                    }
+                    if (current.mode) {
+                        sectionModeSelect.value = current.mode;
+                    }
+                    if (current.depth !== undefined) {
+                        UpdateSectionDepthView (current.depth);
+                    }
+                } else {
+                    enabled = !!window.VIEWER_CONFIG.sectionEnabled;
+                    text = enabled ? '剖面：開' : '剖面：關';
+                }
+                sectionToggle.textContent = text;
+                sectionToggle.classList.toggle ('on', enabled);
+            }
+
+            function UpdateSectionDepthView (depth) {
+                const percent = Math.max (0, Math.min (50, Math.round (depth * 100)));
+                sectionDepthInput.value = String (percent);
+                sectionDepthValue.textContent = percent + '%';
+            }
+
+            sectionToggle.textContent = window.VIEWER_CONFIG.sectionEnabled ? '剖面：開' : '剖面：關';
+            sectionToggle.classList.toggle ('on', !!window.VIEWER_CONFIG.sectionEnabled);
+            sectionModeSelect.value = window.VIEWER_CONFIG.sectionMode;
+            UpdateSectionDepthView (window.VIEWER_CONFIG.sectionDepth);
+
+            sectionToggle.addEventListener ('click', () => {
+                const website = window.O3DV_WEBSITE;
+                if (website && website.ToggleSectionCut) {
+                    website.ToggleSectionCut ();
+                    UpdateSectionButton ();
+                }
+            });
+
+            sectionModeSelect.addEventListener ('change', () => {
+                const mode = sectionModeSelect.value;
+                window.VIEWER_CONFIG.sectionMode = mode;
+                try {
+                    window.localStorage.setItem ('o3dv_section_mode', mode);
+                } catch (error) {
+                }
+                const website = window.O3DV_WEBSITE;
+                if (website && website.SetSectionMode) {
+                    website.SetSectionMode (mode);
+                }
+            });
+
+            sectionDepthInput.addEventListener ('input', () => {
+                const percent = Number (sectionDepthInput.value);
+                sectionDepthValue.textContent = percent + '%';
+                window.VIEWER_CONFIG.sectionDepth = percent / 100;
+                try {
+                    window.localStorage.setItem ('o3dv_section_depth_v2', String (percent));
+                } catch (error) {
+                }
+                const website = window.O3DV_WEBSITE;
+                if (website && website.SetSectionDepth) {
+                    website.SetSectionDepth (percent / 100);
+                }
+            });
+
+            window.addEventListener ('o3dv-section-state', (event) => {
+                UpdateSectionButton (event.detail);
+            });
+            window.addEventListener ('o3dv-model-loaded', () => {
+                UpdateSectionDepthView (window.VIEWER_CONFIG.sectionDepth);
+                UpdateSectionButton ();
+            });
+
+            const initialPath = GetModelPath (modelId, useHd);
+            if (!window.location.hash || window.location.hash.indexOf ('model=models/') !== -1) {
+                window.history.replaceState (null, '', '#model=' + initialPath);
+            }
+
+            const hint = document.getElementById ('viewer_hint');
+            hint.textContent = touchDevice
+                ? '單指旋轉，雙指縮放，點「測量」後再點兩個位置'
+                : '滑鼠左鍵旋轉，滾輪縮放，點「測量」後再點兩個位置';
+            let hintSeen = false;
+            try {
+                hintSeen = window.localStorage.getItem ('o3dv_hint_seen') === '1';
+            } catch (error) {
+            }
+            if (hintSeen) {
+                hint.remove ();
+            } else {
+                window.setTimeout (() => {
+                    hint.classList.add ('show');
+                }, 600);
+                window.setTimeout (() => {
+                    hint.classList.remove ('show');
+                    try {
+                        window.localStorage.setItem ('o3dv_hint_seen', '1');
+                    } catch (error) {
+                    }
+                }, 8000);
+            }
+        }) ();
+
+        OV.StartWebsite ();
+    </script>
+</body>
+
+</html>

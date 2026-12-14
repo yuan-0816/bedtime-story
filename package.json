@@ -1,0 +1,23 @@
+{
+  "name": "bedtime-story-3d-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Online 3D viewer with measurement, built on Online 3D Viewer.",
+  "scripts": {
+    "build:viewer": "node tools/build-viewer.mjs",
+    "build:model": "node tools/build-model.mjs",
+    "build": "npm run build:viewer && npm run build:model",
+    "serve": "node serve.mjs",
+    "stop": "node tools/stop-server.mjs"
+  },
+  "devDependencies": {
+    "@simonwep/pickr": "1.9.0",
+    "esbuild": "0.25.4",
+    "fflate": "0.8.2",
+    "obj2gltf": "3.2.0",
+    "puppeteer-core": "^26.1.0",
+    "sharp": "0.35.6",
+    "three": "0.176.0"
+  }
+}

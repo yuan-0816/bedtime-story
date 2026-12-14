@@ -1,0 +1,81 @@
+(function () {
+  const strings = {
+    'Loading Model': '正在載入模型',
+    'Importing Model': '正在匯入模型',
+    'Visualizing Model': '正在準備顯示',
+    'Failed to import model.': '模型匯入失敗。',
+    'Failed to load file for import.': '檔案載入失敗。',
+    'No importable file found.': '找不到可以匯入的檔案。',
+    'Something went wrong': '發生錯誤',
+    'Unknown error.': '未知錯誤。',
+    'Select Model': '選擇模型',
+    'Multiple importable models found. Select the model you would like to import from the list below.': '找到多個可匯入的模型，請從下方清單選擇要開啟的模型。',
+    'Cancel': '取消',
+    'OK': '確定',
+    'Open from your device': '開啟本機檔案',
+    'Open from url': '從網址開啟',
+    'Fit model to window': '重設視角',
+    'Fit mesh to window': '聚焦這個物件',
+    'Set Y axis as up vector': 'Y 軸朝上',
+    'Set Z axis as up vector': 'Z 軸朝上',
+    'Flip up vector': '上下翻轉',
+    'Perspective camera': '透視視角',
+    'Orthographic camera': '正交視角',
+    'Dark mode': '深色模式',
+    'Light mode': '淺色模式',
+    'Measure': '測量',
+    'Distance of points': '兩點距離',
+    'Distance of parallel faces': '平行面距離',
+    'Angle of faces': '面夾角',
+    'Select a point.': '請點選第一個點',
+    'Select another point.': '請點選第二個點',
+    'Unit': '單位',
+    'Hide mesh': '隱藏這個物件',
+    'Show all meshes': '顯示全部物件',
+    'Isolate mesh': '只顯示這個物件',
+    'Remove isolation': '取消單獨顯示',
+    'Drag and drop 3D models here.': '把 3D 模型拖放到這裡',
+    'Check an example file:': '開啟範例檔案：',
+    'Embedding Online 3D Viewer in an iframe is not supported.': '不支援在 iframe 中嵌入此檢視器。',
+    'Open Online 3D Viewer': '開啟 3D 檢視器',
+    'Loading...': '載入中...',
+    'Model': '模型',
+    'Meshes': '物件',
+    'Materials': '材質',
+    'Settings': '設定',
+    'Details': '詳細資料',
+    'Files': '檔案',
+    'Background Color': '背景顏色',
+    'Background Image': '背景圖片',
+    'Environment': '環境光',
+    'Use as background image': '當作背景圖片',
+    'Show edges': '顯示邊線',
+    'Edge color': '邊線顏色',
+    'Edge threshold': '邊線角度',
+    'Shading': '著色模式',
+    'Vertex colors': '頂點顏色',
+    'Projection mode': '投影方式',
+    'Fit to window': '符合視窗',
+    'Selected mesh': '已選取的物件',
+    'Selected material': '已選取的材質',
+    'Name': '名稱',
+    'Vertex count': '頂點數',
+    'Triangle count': '三角形數',
+    'Line count': '線段數',
+    'Material count': '材質數',
+    'Mesh count': '物件數',
+    'Property': '屬性',
+    'Value': '數值',
+    'Type': '類型'
+  };
+
+  const localizedStrings = {};
+  for (const key of Object.keys(strings)) {
+    localizedStrings[key] = { zh: strings[key] };
+  }
+
+  if (window.OV && window.OV.Engine) {
+    window.OV.Engine.SetLocalizedStrings(localizedStrings);
+    window.OV.Engine.SetLanguageCode('zh');
+  }
+})();
