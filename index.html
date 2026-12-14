@@ -380,6 +380,20 @@
         }) ();
 
         OV.StartWebsite ();
+
+        // 把模型切換移到工具列同一排的右側
+        function MoveModelPicker () {
+            const toolbar = document.querySelector ('#toolbar .ov_toolbar');
+            const picker = document.querySelector ('.model-picker');
+            if (toolbar && picker && picker.parentElement !== toolbar) {
+                toolbar.appendChild (picker);
+            }
+        }
+        if (document.readyState === 'complete') {
+            MoveModelPicker ();
+        } else {
+            window.addEventListener ('load', MoveModelPicker);
+        }
     </script>
 </body>
 

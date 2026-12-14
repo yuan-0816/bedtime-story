@@ -293,11 +293,12 @@ a.brand:hover {
 
 /* 模型切換 */
 .model-picker {
-    float: right;
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     gap: 6px;
-    padding: 7px 4px;
+    margin-left: auto;
+    padding: 0 10px 0 12px;
     color: var(--bedtime-moon);
     font-size: 13px;
 }
@@ -621,6 +622,16 @@ div.ov_measure_panel select.ov_measure_unit_select {
 @keyframes bedtime-twinkle {
     from { opacity: 0.24; }
     to { opacity: 0.55; }
+}
+
+@media (min-width: 801px) {
+    div.title {
+        display: none;
+    }
+
+    .story-bookmark {
+        top: 58px;
+    }
 }
 
 @media (max-width: 800px) {
